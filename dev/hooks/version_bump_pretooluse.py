@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Version-bump gate (PreToolUse) for the muse-dev plugin.
+"""Version-bump gate (PreToolUse) for the dev plugin.
 
 Blocks a `git push` run by the agent when the range being pushed adds
 functional changes (skills, commands, hooks, the plugin manifest / MCP
@@ -9,8 +9,8 @@ further changes ride along with no re-increment. Docs-only and other
 non-functional changes never trigger the gate, since they don't require
 users to update the plugin.
 
-The version lives in `muse-dev/.muse-plugin/plugin.json` (mirrored in
-`.agents/plugins/marketplace.json` and `muse-dev/README.md`).
+The version lives in `dev/.claude-plugin/plugin.json` (mirrored in
+`.claude-plugin/marketplace.json` and `dev/README.md`).
 """
 import json
 import os
@@ -24,13 +24,14 @@ VERSION_RE = re.compile(r'"version"\s*:\s*"([^"]+)"')
 
 # Staged paths under these prefixes count as functional changes.
 FUNCTIONAL_PREFIXES = (
-    "muse-dev/skills/",
-    "muse-dev/commands/",
-    "muse-dev/hooks/",
-    "muse-dev/.muse-plugin/",
+    "dev/skills/",
+    "dev/commands/",
+    "dev/hooks/",
+    "dev/.claude-plugin/",
+    "dev/.mcp.json",
 )
 
-VERSION_FILE = "muse-dev/.muse-plugin/plugin.json"
+VERSION_FILE = "dev/.claude-plugin/plugin.json"
 
 
 def git(args: list[str], root: Path) -> str | None:
@@ -61,8 +62,7 @@ if "--dry-run" in command or re.search(r"\bpush\b.*(?:--delete|(?<!\S)-d\b)", co
     sys.exit(0)  # rehearsals and branch deletions push no code
 
 root = Path(
-    os.environ.get("MUSE_PROJECT_DIR")
-    or os.environ.get("CLAUDE_PROJECT_DIR")
+    os.environ.get("CLAUDE_PROJECT_DIR")
     or event.get("cwd")
     or "."
 )
@@ -102,8 +102,8 @@ if head_version != main_version:
 print(
     "Push blocked: it would publish functional changes without a plugin "
     f"version bump ({', '.join(functional)}). Bump the version in "
-    f"{VERSION_FILE} (mirror in `.agents/plugins/marketplace.json` and "
-    "`muse-dev/README.md`): patch (`0.0.x`) for fixes, minor (`0.x.0`) for "
+    f"{VERSION_FILE} (mirror in `.claude-plugin/marketplace.json` and "
+    "`dev/README.md`): patch (`0.0.x`) for fixes, minor (`0.x.0`) for "
     "new backward-compatible skills/commands/hooks/servers, major (`x.0.0`) "
     "for breaking changes — commit the bump, then re-push. Docs-only and "
     "other non-functional changes need no version bump.",

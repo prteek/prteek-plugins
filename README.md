@@ -1,38 +1,40 @@
-# plugin-catalog
+# prteek-plugins
 
-Muse plugin catalog. Currently ships one plugin:
+Claude Code plugin marketplace. Currently ships one plugin:
 
-- [`muse-dev`](muse-dev/README.md) — developer utilities for Muse: `duckdb`, `plot`, and `project-docs` skills, `show-commands` and `copy-to-clipboard` commands, opt-in teaching-questions hooks, and a MotherDuck MCP server.
+- [`dev`](dev/README.md) — developer utilities: `duckdb`, `plot`, `project-docs`, and `teaching-questions` skills, `show-commands` and `copy-to-clipboard` commands, workflow guard hooks (teaching questions, quarto venv, version bump), and a MotherDuck MCP server.
 
 ## Install
 
-From a local clone:
+Inside Claude Code:
 
-```bash
-git clone https://github.com/prteek/plugin-catalog.git
-muse plugins install ./plugin-catalog/muse-dev
+```
+/plugin marketplace add prteek/prteek-plugins
+/plugin install dev@prteek-plugins
 ```
 
-Or straight from GitHub as a marketplace:
+Or from the shell (`--scope user|project|local`; `user` is the default and applies to every project):
 
 ```bash
-muse plugins marketplace add catalog https://github.com/prteek/plugin-catalog
-muse plugins install muse-dev@catalog
+claude plugin marketplace add prteek/prteek-plugins
+claude plugin install dev@prteek-plugins --scope project
 ```
+
+From a local clone, add the folder as the marketplace instead: `claude plugin marketplace add ./prteek-plugins`.
 
 ## Setup
 
 ```bash
-export MUSE_MOTHERDUCK_TOKEN="your_motherduck_token_here"
+export MOTHERDUCK_TOKEN="your_motherduck_token_here"
 ```
 
 ## Usage
 
 ```
-/duckdb SELECT * FROM read_csv('data.csv') LIMIT 10
-/plot
-/show-commands
-/copy-to-clipboard tsv
+/dev:duckdb SELECT * FROM read_csv('data.csv') LIMIT 10
+/dev:plot
+/dev:show-commands
+/dev:copy-to-clipboard tsv
 ```
 
-See [`muse-dev/README.md`](muse-dev/README.md) for skills, hooks, MCP details, and changelog.
+See [`dev/README.md`](dev/README.md) for skills, hooks, MCP details, and changelog.

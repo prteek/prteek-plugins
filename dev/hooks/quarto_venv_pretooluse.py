@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Quarto venv gate (PreToolUse) for the muse-dev plugin.
+"""Quarto venv gate (PreToolUse) for the dev plugin.
 
 Blocks any `quarto ...` command run by the agent unless a Python virtual
 environment is active. The active env is expected to have all necessary
@@ -41,7 +41,6 @@ for raw in (
     tool_input.get("working_directory"),
     tool_input.get("workdir"),
     event.get("cwd"),
-    os.environ.get("MUSE_PROJECT_DIR"),
     os.environ.get("CLAUDE_PROJECT_DIR"),
 ):
     if raw:

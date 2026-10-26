@@ -1,0 +1,9 @@
+{
+  "name": "dev",
+  "version": "1.0.0",
+  "description": "Developer utilities: DuckDB, plotting and project-docs skills, MotherDuck MCP, and workflow guard hooks.",
+  "author": {
+    "name": "prteek"
+  },
+  "repository": "https://github.com/prteek/prteek-plugins"
+}

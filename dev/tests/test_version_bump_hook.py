@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 
 HOOK = Path(__file__).resolve().parent.parent / "hooks" / "version_bump_pretooluse.py"
-PLUGIN_JSON = '{\n  "name": "muse-dev",\n  "version": "0.3.0"\n}\n'
+PLUGIN_JSON = '{\n  "name": "dev",\n  "version": "0.3.0"\n}\n'
 
 
 def git(repo: Path, *args: str) -> None:
@@ -26,9 +26,9 @@ def make_repo(*, deployed: bool = True) -> Path:
     git(repo, "init", "-q")
     git(repo, "config", "user.email", "test@example.com")
     git(repo, "config", "user.name", "test")
-    (repo / "muse-dev" / ".muse-plugin").mkdir(parents=True)
-    (repo / "muse-dev" / ".muse-plugin" / "plugin.json").write_text(PLUGIN_JSON)
-    (repo / "muse-dev" / "README.md").write_text("# muse-dev\n")
+    (repo / "dev" / ".claude-plugin").mkdir(parents=True)
+    (repo / "dev" / ".claude-plugin" / "plugin.json").write_text(PLUGIN_JSON)
+    (repo / "dev" / "README.md").write_text("# dev\n")
     git(repo, "add", "-A")
     git(repo, "commit", "-qm", "init")
     if deployed:
@@ -44,7 +44,7 @@ def commit_all(repo: Path, msg: str) -> None:
 
 def run_hook(command: str, repo: Path) -> subprocess.CompletedProcess:
     env = {k: v for k, v in os.environ.items()
-           if k not in ("VIRTUAL_ENV", "MUSE_PROJECT_DIR", "CLAUDE_PROJECT_DIR")}
+           if k not in ("VIRTUAL_ENV", "CLAUDE_PROJECT_DIR")}
     event = {"hook_event_name": "PreToolUse",
              "cwd": str(repo),
              "tool_input": {"command": command}}
@@ -62,8 +62,8 @@ check.failed = False
 
 # Commits are no longer gated — only pushes are.
 repo = make_repo()
-(repo / "muse-dev" / "skills").mkdir(exist_ok=True)
-(repo / "muse-dev" / "skills" / "new.md").write_text("skill\n")
+(repo / "dev" / "skills").mkdir(exist_ok=True)
+(repo / "dev" / "skills" / "new.md").write_text("skill\n")
 git(repo, "add", "-A")
 check("commit with unbumped functional change passes",
       run_hook("git commit -m 'new skill'", repo).returncode == 0)
@@ -72,37 +72,44 @@ check("non-git command passes",
 
 # Nothing to publish beyond docs: push passes.
 repo_docs = make_repo()
-(repo_docs / "muse-dev" / "README.md").write_text("# muse-dev\n\nMore docs.\n")
+(repo_docs / "dev" / "README.md").write_text("# dev\n\nMore docs.\n")
 commit_all(repo_docs, "docs")
 check("docs-only push passes without bump",
       run_hook("git push", repo_docs).returncode == 0)
 
 # Functional changes on top of the deployed version, no bump: blocked.
 repo = make_repo()
-(repo / "muse-dev" / "skills").mkdir(exist_ok=True)
-(repo / "muse-dev" / "skills" / "new.md").write_text("skill\n")
+(repo / "dev" / "skills").mkdir(exist_ok=True)
+(repo / "dev" / "skills" / "new.md").write_text("skill\n")
 commit_all(repo, "new skill")
 r = run_hook("git push origin HEAD", repo)
 check("unbumped functional push is blocked", r.returncode == 2)
 check("block message names the file and the fix",
-      "muse-dev/skills/new.md" in r.stderr and "re-push" in r.stderr)
+      "dev/skills/new.md" in r.stderr and "re-push" in r.stderr)
 
 # Same range with a bumped version: passes, including follow-up work.
-(repo / "muse-dev" / ".muse-plugin" / "plugin.json").write_text(
+(repo / "dev" / ".claude-plugin" / "plugin.json").write_text(
     PLUGIN_JSON.replace("0.3.0", "0.4.0"))
 commit_all(repo, "bump to 0.4.0")
-(repo / "muse-dev" / "skills" / "extra.md").write_text("skill\n")
+(repo / "dev" / "skills" / "extra.md").write_text("skill\n")
 commit_all(repo, "more work")
 check("no re-increment once version is ahead of main",
       run_hook("git push", repo).returncode == 0)
 
 # Chained push commands are still gated.
 repo2 = make_repo()
-(repo2 / "muse-dev" / "hooks").mkdir(exist_ok=True)
-(repo2 / "muse-dev" / "hooks" / "x.py").write_text("# hook\n")
+(repo2 / "dev" / "hooks").mkdir(exist_ok=True)
+(repo2 / "dev" / "hooks" / "x.py").write_text("# hook\n")
 commit_all(repo2, "hook")
 check("chained git push is blocked",
       run_hook("make docs && git push", repo2).returncode == 2)
+
+# MCP server config is functional too.
+repo3 = make_repo()
+(repo3 / "dev" / ".mcp.json").write_text("{}\n")
+commit_all(repo3, "mcp")
+check("unbumped MCP config push is blocked",
+      run_hook("git push", repo3).returncode == 2)
 
 # Rehearsals and branch deletions push no code.
 check("dry-run push passes",
@@ -112,8 +119,8 @@ check("branch deletion passes",
 
 # No main ref at all (offline / no remote): fail open.
 repo4 = make_repo(deployed=False)
-(repo4 / "muse-dev" / "skills").mkdir(exist_ok=True)
-(repo4 / "muse-dev" / "skills" / "new.md").write_text("skill\n")
+(repo4 / "dev" / "skills").mkdir(exist_ok=True)
+(repo4 / "dev" / "skills" / "new.md").write_text("skill\n")
 commit_all(repo4, "new skill")
 check("passes without bump when main is unknown",
       run_hook("git push", repo4).returncode == 0)

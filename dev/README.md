@@ -1,0 +1,138 @@
+# dev Plugin
+
+Developer utilities for Claude Code.
+
+## Version
+
+Current: `1.0.0`
+
+## Features
+
+### Skills
+
+| Skill | Purpose |
+|-------|---------|
+| `project-docs` | Set up or update a minimal doc set (`README`, `summary`, `decisions`, `todolist`) for a project folder |
+| `duckdb` | Query CSV, Parquet, or DuckDB files locally or from URLs using SQL via the DuckDB CLI |
+| `plot` | Create terminal-based plots from data using YouPlot |
+| `teaching-questions` | Ask 3 conceptual questions about code just written before a commit (works with the teaching-questions hooks) |
+
+### Commands
+
+| Command | Purpose |
+|---------|---------|
+| `/dev:show-commands` | Display the commands used for the previous output, ready to copy and re-run |
+| `/dev:copy-to-clipboard` | Copy previous results to the clipboard (tsv, csv, json, markdown) |
+
+### Hooks
+
+Declared in `hooks/hooks.json`. Hooks run in every project where the plugin is enabled, so install at `project` or `local` scope if you only want them in some repos.
+
+The teaching-questions hooks block a Claude-run `git commit` until the user passes 3 conceptual questions. Opt-in per repo by adding this line to `CLAUDE.local.md` at the repo root (git-ignored by Claude Code convention):
+
+```
+Teaching questions: on
+```
+
+- **SessionStart:** tells Claude teaching questions are on and gives it the session id.
+- **PreToolUse (Bash):** blocks a `git commit` run by Claude until the user passes. One pass allows one commit. Commits typed in a terminal are not checked.
+- Say "teaching questions off" or "on" to switch for the current session. Markers live in `~/.claude/teaching-questions/`, so nothing is written into the repo.
+
+The quarto-venv hook is always on: it blocks any `quarto ...` command run by Claude unless a Python virtual environment is active (`VIRTUAL_ENV` set). That env is assumed to have all necessary dependencies installed — generally the `.venv` in the working directory, so run `source .venv/bin/activate` before rendering.
+
+The version-bump hook is always on: it blocks a `git push` run by Claude when the pushed range adds `dev/skills/`, `dev/commands/`, `dev/hooks/`, `dev/.claude-plugin/`, or `dev/.mcp.json` changes on top of the deployed version (`origin/main` on GitHub) without a version bump — commit the bump first, then re-push. Once the version is bumped ahead of main, further changes ride along with no re-increment. Docs-only and other non-functional changes pass through. It only matches this repo's `dev/` paths, so it never blocks pushes elsewhere.
+
+### MCP Servers
+
+#### MotherDuck (HTTP)
+
+Cloud-hosted DuckDB for analytics and data querying, declared in `.mcp.json`.
+
+**Endpoint**: `https://api.motherduck.com/mcp`
+
+**Authentication**: `MOTHERDUCK_TOKEN` environment variable
+
+## Installation
+
+```
+/plugin marketplace add prteek/prteek-plugins
+/plugin install dev@prteek-plugins
+```
+
+Or from the shell, choosing a scope (`user` is the default; `project` writes `.claude/settings.json`, `local` writes `.claude/settings.local.json`):
+
+```bash
+claude plugin marketplace add prteek/prteek-plugins
+claude plugin install dev@prteek-plugins --scope user
+```
+
+For local development, run Claude Code with the plugin loaded directly:
+
+```bash
+claude --plugin-dir ./dev
+```
+
+## Setup
+
+```bash
+export MOTHERDUCK_TOKEN="your_motherduck_token_here"
+```
+
+## Usage
+
+Skills are picked up automatically, or invoke them directly:
+
+```
+/dev:duckdb SELECT * FROM read_csv('data.csv') LIMIT 10
+/dev:plot
+```
+
+After querying with `duckdb`, pipe to `plot` for terminal visualisation. After finishing analysis work, use `project-docs` to record status, decisions and next tasks.
+
+## Architecture
+
+```
+dev/
+├── .claude-plugin/
+│   └── plugin.json          # Plugin manifest (version 1.0.0)
+├── .mcp.json                # MotherDuck MCP server
+├── commands/
+│   ├── show-commands.md        # Repeat previous commands for copying
+│   └── copy-to-clipboard.md    # Copy results to clipboard (tsv/csv/json/markdown)
+├── hooks/
+│   ├── hooks.json                 # Hook registrations
+│   ├── teaching_sessionstart.py   # SessionStart: announce teaching questions
+│   ├── teaching_pretooluse.py     # PreToolUse: gate git commit
+│   ├── quarto_venv_pretooluse.py  # PreToolUse: require active venv for quarto
+│   └── version_bump_pretooluse.py # PreToolUse: require version bump for functional changes
+├── skills/
+│   ├── duckdb/
+│   ├── plot/
+│   ├── project-docs/
+│   └── teaching-questions/
+├── tests/
+│   ├── test_quarto_venv_hook.py   # Checks for the quarto venv gate
+│   └── test_version_bump_hook.py  # Checks for the version-bump gate
+└── README.md                # This file
+```
+
+## Changelog
+
+### 1.0.0
+- **Breaking:** migrated from a Muse plugin (`muse-dev`) to a Claude Code plugin named `dev`. Manifests moved to `.claude-plugin/plugin.json` and the root `.claude-plugin/marketplace.json`; hooks registered in `hooks/hooks.json`; MCP server in `.mcp.json`.
+- Teaching-questions opt-in moved from `MUSE.local.md` to `CLAUDE.local.md`; markers from `~/.muse/teaching-questions/` to `~/.claude/teaching-questions/`.
+- MotherDuck token env var renamed from `MUSE_MOTHERDUCK_TOKEN` to `MOTHERDUCK_TOKEN`.
+- Version-bump hook now watches `dev/` paths, including `dev/.mcp.json`.
+- Skill: `teaching-questions` (from `da-dev`), the companion to the teaching-questions hooks.
+
+### 0.4.0
+- Version-bump hook (`PreToolUse` on `git push`): blocks the push when the pushed range adds functional changes on top of the deployed `origin/main` version without a version bump.
+
+### 0.3.0
+- Quarto-venv hook (`PreToolUse`): blocks agent-run `quarto` commands unless a Python virtual environment is active.
+
+### 0.2.0
+- Commands: `show-commands` and `copy-to-clipboard`.
+
+### 0.1.0
+- MotherDuck MCP server, teaching-questions hooks, and skills `project-docs`, `duckdb`, `plot`.
