@@ -4,7 +4,7 @@ Developer utilities for Claude Code.
 
 ## Version
 
-Current: `1.0.0`
+Current: `1.1.0`
 
 ## Features
 
@@ -15,6 +15,7 @@ Current: `1.0.0`
 | `project-docs` | Set up or update a minimal doc set (`README`, `summary`, `decisions`, `todolist`) for a project folder |
 | `duckdb` | Query CSV, Parquet, or DuckDB files locally or from URLs using SQL via the DuckDB CLI |
 | `plot` | Create terminal-based plots from data using YouPlot |
+| `blog-review` | Review a blog post draft for structure, tone, clarity and depth against the house style, with line-referenced suggestions |
 | `teaching-questions` | Ask 3 conceptual questions about code just written before a commit (works with the teaching-questions hooks) |
 
 ### Commands
@@ -85,6 +86,7 @@ Skills are picked up automatically, or invoke them directly:
 ```
 /dev:duckdb SELECT * FROM read_csv('data.csv') LIMIT 10
 /dev:plot
+/dev:blog-review blog/index.qmd
 ```
 
 After querying with `duckdb`, pipe to `plot` for terminal visualisation. After finishing analysis work, use `project-docs` to record status, decisions and next tasks.
@@ -94,7 +96,7 @@ After querying with `duckdb`, pipe to `plot` for terminal visualisation. After f
 ```
 dev/
 ├── .claude-plugin/
-│   └── plugin.json          # Plugin manifest (version 1.0.0)
+│   └── plugin.json          # Plugin manifest (version 1.1.0)
 ├── .mcp.json                # MotherDuck MCP server
 ├── commands/
 │   ├── show-commands.md        # Repeat previous commands for copying
@@ -106,6 +108,7 @@ dev/
 │   ├── quarto_venv_pretooluse.py  # PreToolUse: require active venv for quarto
 │   └── version_bump_pretooluse.py # PreToolUse: require version bump for functional changes
 ├── skills/
+│   ├── blog-review/
 │   ├── duckdb/
 │   ├── plot/
 │   ├── project-docs/
@@ -117,6 +120,9 @@ dev/
 ```
 
 ## Changelog
+
+### 1.1.0
+- Skill: `blog-review`, a reviewer for blog post drafts (structure, tone, clarity, depth) based on the published Hugging Face posts.
 
 ### 1.0.0
 - **Breaking:** migrated from a Muse plugin (`muse-dev`) to a Claude Code plugin named `dev`. Manifests moved to `.claude-plugin/plugin.json` and the root `.claude-plugin/marketplace.json`; hooks registered in `hooks/hooks.json`; MCP server in `.mcp.json`.

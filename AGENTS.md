@@ -6,7 +6,7 @@ This repo is a Claude Code plugin marketplace (see `dev/README.md`).
 
 - `.claude-plugin/marketplace.json` — marketplace catalog (`source` is a relative path, `"./dev"`); keep its plugin `version` in sync with `plugin.json`.
 - `dev/` — the developer-utilities plugin.
-  - `skills/<name>/SKILL.md` — one skill per directory (`duckdb`, `plot`, `project-docs`, `teaching-questions`); auto-discovered.
+  - `skills/<name>/SKILL.md` — one skill per directory (`blog-review`, `duckdb`, `plot`, `project-docs`, `teaching-questions`); auto-discovered.
   - `commands/<name>.md` — Markdown command templates (`show-commands`, `copy-to-clipboard`); `$ARGUMENTS` receives the user's input; auto-discovered.
   - `hooks/hooks.json` — hook registrations; scripts referenced via `${CLAUDE_PLUGIN_ROOT}/hooks/...` (`teaching_*`, `quarto_venv_pretooluse.py`, `version_bump_pretooluse.py`).
   - `.mcp.json` — MCP servers.

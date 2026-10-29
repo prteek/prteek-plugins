@@ -1,7 +1,7 @@
 {
   "name": "dev",
-  "version": "1.0.0",
-  "description": "Developer utilities: DuckDB, plotting and project-docs skills, MotherDuck MCP, and workflow guard hooks.",
+  "version": "1.1.0",
+  "description": "Developer utilities: DuckDB, plotting, project-docs and blog-review skills, MotherDuck MCP, and workflow guard hooks.",
   "author": {
     "name": "prteek"
   },

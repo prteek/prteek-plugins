@@ -2,7 +2,7 @@
 
 Claude Code plugin marketplace. Currently ships one plugin:
 
-- [`dev`](dev/README.md) — developer utilities: `duckdb`, `plot`, `project-docs`, and `teaching-questions` skills, `show-commands` and `copy-to-clipboard` commands, workflow guard hooks (teaching questions, quarto venv, version bump), and a MotherDuck MCP server.
+- [`dev`](dev/README.md) — developer utilities: `blog-review`, `duckdb`, `plot`, `project-docs`, and `teaching-questions` skills, `show-commands` and `copy-to-clipboard` commands, workflow guard hooks (teaching questions, quarto venv, version bump), and a MotherDuck MCP server.
 
 ## Install
 
@@ -33,6 +33,7 @@ export MOTHERDUCK_TOKEN="your_motherduck_token_here"
 ```
 /dev:duckdb SELECT * FROM read_csv('data.csv') LIMIT 10
 /dev:plot
+/dev:blog-review blog/index.qmd
 /dev:show-commands
 /dev:copy-to-clipboard tsv
 ```
