@@ -1,0 +1,26 @@
+PROJECT: TBD
+
+MISSION:
+  TBD: why this exists and who it is for, in one or two lines.
+
+OBJECTIVES:
+  1. TBD: outcome and its target number
+
+CURRENT BASELINE:  (set YYYY-MM-DD)
+  TBD: model or method, and its value on each metric
+
+CURRENT BOTTLENECK:
+  TBD: the one thing most limiting progress. Evidence: TBD (a number)
+
+CURRENT STRATEGY:
+  TBD: the approach being taken against the bottleneck
+
+OUT OF SCOPE:
+  TBD
+
+MEASUREMENTS:
+  TBD: each metric's formula, filters and holdout, enough to recompute it from this file
+
+SYSTEM:
+  TBD: the pipeline in one line, e.g. source -> clean -> features -> model -> evaluate
+  TBD: one line per component: name, file, what it depends on

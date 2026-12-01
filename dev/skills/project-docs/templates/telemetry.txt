@@ -1,0 +1,6 @@
+PROJECT: TBD
+
+YYYY-MM-DD:
+  FINDING: starting baseline
+    RESULT:      TBD: each metric's value, or "no model yet; naive <method> gives <value>"
+    Bottleneck:  TBD
