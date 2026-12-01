@@ -11,7 +11,7 @@
       "name": "dev",
       "source": "./dev",
       "description": "Developer utilities: DuckDB, plotting, project-docs and blog-review skills, MotherDuck MCP, and workflow guard hooks.",
-      "version": "1.1.0",
+      "version": "2.0.0",
       "category": "productivity"
     }
   ]

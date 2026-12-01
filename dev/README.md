@@ -4,7 +4,7 @@ Developer utilities for Claude Code.
 
 ## Version
 
-Current: `1.1.0`
+Current: `2.0.0`
 
 ## Features
 
@@ -12,7 +12,7 @@ Current: `1.1.0`
 
 | Skill | Purpose |
 |-------|---------|
-| `project-docs` | Set up or update a minimal doc set (`README`, `summary`, `decisions`, `todolist`) for a project folder |
+| `project-docs` | Run a project engineering log: `README` (why, objectives, measurements), `telemetry.md` (dated log of decisions, experiments, changes), `todolist.txt` (work and experiment backlog) |
 | `duckdb` | Query CSV, Parquet, or DuckDB files locally or from URLs using SQL via the DuckDB CLI |
 | `plot` | Create terminal-based plots from data using YouPlot |
 | `blog-review` | Review a blog post draft for structure, tone, clarity and depth against the house style, with line-referenced suggestions |
@@ -89,14 +89,14 @@ Skills are picked up automatically, or invoke them directly:
 /dev:blog-review blog/index.qmd
 ```
 
-After querying with `duckdb`, pipe to `plot` for terminal visualisation. After finishing analysis work, use `project-docs` to record status, decisions and next tasks.
+After querying with `duckdb`, pipe to `plot` for terminal visualisation. After finishing analysis work, use `project-docs` to log decisions, experiments and changes in `telemetry.md` and queue the next experiment.
 
 ## Architecture
 
 ```
 dev/
 ├── .claude-plugin/
-│   └── plugin.json          # Plugin manifest (version 1.1.0)
+│   └── plugin.json          # Plugin manifest (version 2.0.0)
 ├── .mcp.json                # MotherDuck MCP server
 ├── commands/
 │   ├── show-commands.md        # Repeat previous commands for copying
@@ -120,6 +120,9 @@ dev/
 ```
 
 ## Changelog
+
+### 2.0.0
+- **Breaking:** `project-docs` replaces `summary.md` and `decisions.md` with one append-only `telemetry.md` (dated `## YYYY-MM-DD` entries: experiments, decisions, changes, findings, weekly reviews). `README.md` now holds why, objectives, measurements, baseline and current bottleneck; `todolist.txt` gains experiment/marginal-gains sections and area, gain and work-stream tags. Migration rebuilds dated entries from the git history and diffs of the old files.
 
 ### 1.1.0
 - Skill: `blog-review`, a reviewer for blog post drafts (structure, tone, clarity, depth) based on the published Hugging Face posts.
